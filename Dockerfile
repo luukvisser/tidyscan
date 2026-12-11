@@ -104,7 +104,7 @@ ENTRYPOINT ["/opt/python/bin/python3", "-m", "tidyscan"]
 CMD ["watch", "/in", "/out"]
 
 # --- full: Tesseract and OCRmyPDF from Debian, with its security updates --------------------------
-FROM debian:trixie-slim@sha256:62bd423aeee912639ca8ee681c2b762cb3e25137e0a92b20be455898a9f034ad AS tesseract
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS tesseract
 ARG OCR_LANGS="eng nld deu fra"
 # DL3008: Debian packages are not pinned by version; the base image is pinned by digest, and a
 # pinned Debian version disappears from the mirrors with its next security update.
