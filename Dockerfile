@@ -10,7 +10,7 @@
 # OCR languages: --build-arg OCR_LANGS="eng nld deu fra" (Tesseract language codes).
 
 # Pure Python, so it is built on the build machine for every target platform.
-FROM --platform=$BUILDPLATFORM python:3.13-slim@sha256:d98cc29d3266e535dd9da1099688d9cb3ca4753813571e071763d17725460962 AS wheel
+FROM --platform=$BUILDPLATFORM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS wheel
 COPY pyproject.toml README.md LICENSE /src/
 COPY src /src/src
 RUN pip wheel --no-deps --no-cache-dir --wheel-dir /wheels /src
@@ -75,7 +75,7 @@ RUN wget -q -O /tmp/musl.tgz https://musl.libc.org/releases/musl-1.2.5.tar.gz \
 FROM alpine@sha256:2e0b81d60597f449baa56dc25d355367869d2dca4cd57e866f1e2b52af3eb55f AS musl-loader
 
 # tidyscan itself, the time zone data, the users and the folders.
-FROM --platform=$BUILDPLATFORM python:3.13-slim@sha256:d98cc29d3266e535dd9da1099688d9cb3ca4753813571e071763d17725460962 AS site
+FROM --platform=$BUILDPLATFORM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS site
 SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
 RUN --mount=from=wheel,source=/wheels,target=/wheels \
     pip download --no-deps --no-cache-dir --dest /tzwheel "tzdata==2026.5" \
@@ -104,7 +104,7 @@ ENTRYPOINT ["/opt/python/bin/python3", "-m", "tidyscan"]
 CMD ["watch", "/in", "/out"]
 
 # --- full: Tesseract and OCRmyPDF from Debian, with its security updates --------------------------
-FROM debian:trixie-slim@sha256:62bd423aeee912639ca8ee681c2b762cb3e25137e0a92b20be455898a9f034ad AS tesseract
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS tesseract
 ARG OCR_LANGS="eng nld deu fra"
 # DL3008: Debian packages are not pinned by version; the base image is pinned by digest, and a
 # pinned Debian version disappears from the mirrors with its next security update.
@@ -131,7 +131,7 @@ CMD ["watch", "/in", "/out"]
 
 # --- paddle: full plus PaddleOCR PP-OCRv5 on OpenVINO (CPU) ---------------------------------------
 # The runtime wheels, each checked against its sha256 (Python 3.13, as Debian trixie's).
-FROM python:3.13-slim@sha256:d98cc29d3266e535dd9da1099688d9cb3ca4753813571e071763d17725460962 AS paddle-wheels
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS paddle-wheels
 COPY tools/paddle-requirements.txt /build/
 RUN pip download --no-deps --require-hashes --no-cache-dir --only-binary :all: --dest /pwheels \
       -r /build/paddle-requirements.txt
@@ -139,7 +139,7 @@ RUN pip download --no-deps --require-hashes --no-cache-dir --only-binary :all: -
 # The models from PaddlePaddle's Hugging Face repositories at fixed commits, checked against their
 # sha256, converted to ONNX with a pinned paddle2onnx and checked again (tools/models.py). Python
 # 3.12: paddle2onnx 2.1 has no wheels for 3.13. Nothing of this stage but /models ships.
-FROM python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159 AS models
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS models
 # hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 COPY tools/convert-requirements.txt /build/tools/
